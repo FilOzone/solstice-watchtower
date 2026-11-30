@@ -31,12 +31,18 @@ for (let page = 0; ; page++) {
   if (!messages.length || listed.length >= totalCount || messages.every((m) => data.messages[m.cid])) break
 }
 
-// 2. the two f04 subcalls of each new successful message; a message whose subcalls could not be read is tried again next run
+// 2. the receipt and the two f04 subcalls of each new successful message; a message whose receipt or subcalls could not be
+// read is tried again next run. The list can give a message with `receipt: null` that /message/<cid> has a receipt for.
 let unread = 0
 for (const m of listed) {
   if (data.messages[m.cid]) continue
-  const row = { height: m.height, time: epochToTime(cfg, m.height), miner: m.to, exitCode: m.receipt.exitCode }
-  if (m.receipt.exitCode === 0) {
+  let receipt = m.receipt
+  if (!receipt) {
+    try { receipt = (await get(`/message/${m.cid}`)).receipt } catch (err) { console.log(`${m.cid}: ${err.message.slice(0, 120)}`) }
+    if (!receipt) { console.log(`${m.cid}: no receipt yet`); unread++; continue }
+  }
+  const row = { height: m.height, time: epochToTime(cfg, m.height), miner: m.to, exitCode: receipt.exitCode }
+  if (receipt.exitCode === 0) {
     try {
       const sub = await get(`/message/${m.cid}/subcalls`)
       const f04 = (name) => sub.find((s) => s.to === 'f04' && s.method === name).decodedParams
