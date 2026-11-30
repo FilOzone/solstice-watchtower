@@ -17,6 +17,8 @@ const cfg = JSON.parse(readFileSync(process.argv[2] ?? 'config/mainnet.json', 'u
 const API = cfg.network === 'mainnet' ? 'https://filfox.info/api/v1' : 'https://calibration.filfox.info/api/v1'
 const path = join(cfg.dataDir, 'upgrades.json')
 const data = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : { messages: {}, miners: {} }
+data.replaced ??= {} // old cid -> the cid that replaced it (same sender and nonce); the replacement is listed and counted on its own
+const known = (cid) => data.messages[cid] || data.replaced[cid]
 const get = async (p) => {
   const r = await fetch(API + p, { headers: { 'user-agent': 'solstice-watchtower (github.com/FilOzone/solstice-watchtower)' } }) // Filfox answers 403 to a bare client
   if (!r.ok) throw new Error(`${r.status} on ${p}`)
@@ -28,15 +30,26 @@ const listed = []
 for (let page = 0; ; page++) {
   const { messages, totalCount } = await get(`/message/list?pageSize=100&page=${page}&method=UpgradeSectorQuality`)
   listed.push(...messages)
-  if (!messages.length || listed.length >= totalCount || messages.every((m) => data.messages[m.cid])) break
+  if (!messages.length || listed.length >= totalCount || messages.every((m) => known(m.cid))) break
 }
 
-// 2. the two f04 subcalls of each new successful message; a message whose subcalls could not be read is tried again next run
+// 2. the two f04 subcalls of each new successful message; a message whose receipt or subcalls could not be read is tried
+// again next run. The list gives `receipt: null` for a message that another message with the same nonce replaced; its
+// /message/<cid> answers with the replacement's cid and `replaced: true`, and the old cid is kept in `replaced`, not counted.
 let unread = 0
 for (const m of listed) {
-  if (data.messages[m.cid]) continue
-  const row = { height: m.height, time: epochToTime(cfg, m.height), miner: m.to, exitCode: m.receipt.exitCode }
-  if (m.receipt.exitCode === 0) {
+  if (known(m.cid)) continue
+  let receipt = m.receipt
+  if (!receipt) {
+    try {
+      const msg = await get(`/message/${m.cid}`)
+      if (msg.replaced && msg.cid !== m.cid) { data.replaced[m.cid] = msg.cid; continue }
+      receipt = msg.receipt
+    } catch (err) { console.log(`${m.cid}: ${err.message.slice(0, 120)}`) }
+  }
+  if (!Number.isInteger(receipt?.exitCode)) { console.log(`${m.cid}: no receipt yet`); unread++; continue }
+  const row = { height: m.height, time: epochToTime(cfg, m.height), miner: m.to, exitCode: receipt.exitCode }
+  if (receipt.exitCode === 0) {
     try {
       const sub = await get(`/message/${m.cid}/subcalls`)
       const f04 = (name) => sub.find((s) => s.to === 'f04' && s.method === name).decodedParams
@@ -57,5 +70,5 @@ for (const miner of new Set(Object.values(data.messages).map((r) => r.miner))) {
 }
 
 const messages = Object.fromEntries(Object.entries(data.messages).sort(([, a], [, b]) => a.height - b.height))
-writeFileSync(path, JSON.stringify({ network: cfg.network, lastRun: new Date().toISOString(), source: `${API}/message/list?method=UpgradeSectorQuality, then /message/<cid>/subcalls and /address/<miner>`, unread, messages, miners: data.miners }, null, 2))
+writeFileSync(path, JSON.stringify({ network: cfg.network, lastRun: new Date().toISOString(), source: `${API}/message/list?method=UpgradeSectorQuality, then /message/<cid>/subcalls and /address/<miner>`, unread, messages, miners: data.miners, replaced: data.replaced }, null, 2))
 console.log(`${cfg.network} upgrades: ${listed.length} listed, ${Object.keys(messages).length} in the file, ${unread} not read this run -> ${path}`)
