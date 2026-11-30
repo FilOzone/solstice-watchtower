@@ -1,6 +1,6 @@
 {
   "network": "mainnet",
-  "lastRun": "2026-11-30T00:34:36.015Z",
+  "lastRun": "2026-11-30T18:35:12.986Z",
   "source": "https://filfox.info/api/v1/message/list?method=UpgradeSectorQuality, then /message/<cid>/subcalls and /address/<miner>",
   "unread": 0,
   "messages": {
@@ -3779,6 +3779,22 @@
       "exitCode": 0,
       "qapDeltaBytes": "618475290624",
       "pledgeDeltaAttoFil": "4929286575284503127"
+    },
+    "bafy2bzaced5goys7b4bkvwscwscwij5lwibiisiq3ue35dikm3fuxdo2uwwji": {
+      "height": 6589760,
+      "time": "2026-11-30T00:40:00.000Z",
+      "miner": "f01104909",
+      "exitCode": 0,
+      "qapDeltaBytes": "46076409151488",
+      "pledgeDeltaAttoFil": "365051751800060512579"
+    },
+    "bafy2bzacead6qweqqan7ezefsrp5mi7p2wsnk32vplrhpmsjk22qv4i3q3rm6": {
+      "height": 6591445,
+      "time": "2026-11-30T14:42:30.000Z",
+      "miner": "f0137489",
+      "exitCode": 0,
+      "qapDeltaBytes": "3092376453120",
+      "pledgeDeltaAttoFil": "25725329317478464225"
     }
   },
   "miners": {
@@ -3978,5 +3994,8 @@
       "owner": "f410fjf7g7plogecbf66famhdlhekonsatkp2un7hxqq",
       "sectorSize": 34359738368
     }
+  },
+  "replaced": {
+    "bafy2bzacea6ntuyqgqfrt5inmeg4onwbba7zxsz7jbhd5gtclri3ryfcem5ru": "bafy2bzaced5goys7b4bkvwscwscwij5lwibiisiq3ue35dikm3fuxdo2uwwji"
   }
 }
