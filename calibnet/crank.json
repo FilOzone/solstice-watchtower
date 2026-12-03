@@ -1,7 +1,5 @@
 {
-  "possibleSince": {
-    "submitShares(66)": 4300001
-  },
-  "lastRun": "2026-12-03T19:34:28.518Z",
-  "head": 4300001
+  "possibleSince": {},
+  "lastRun": "2026-12-03T20:36:32.483Z",
+  "head": 4300123
 }
