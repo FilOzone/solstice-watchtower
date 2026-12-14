@@ -153,15 +153,24 @@ if (contracts.size) {
 // Method numbers: solstice src/lib/FVMRewardMethod.sol (FRC-0042 hashes of the method names).
 const F02_METHODS = { 386660827: 'RegisterStream', 1623858416: 'RemoveStream', 3362570548: 'SetWeightRecords', 3951753085: 'StepWeightRecords', 3872725033: 'SetDistribution', 187585191: 'CancelPending', 2414422607: 'SetShares', 4045527845: 'Claim', 3068846150: 'ReplaceAddress' }
 const f02Id = cfg.f02.slice(1) // "t02" and "f02" name the same actor
+// A node can refuse one call and answer the next ("You have exceeded the free rate limit": one mainnet epoch in each of
+// two runs on 2026-12-14), and lib/chain.js does not retry an error the node answers with. So an epoch is tried three
+// times, 10 seconds apart, before a gap is recorded. At most 6 waits per run (one minute): if the node refuses every
+// call, the run still ends inside the job's time limit and the gaps are recorded as before.
+let waitsLeft = 6
 for (let epoch = Math.max(from, cfg.activationEpoch || Infinity); epoch <= to; epoch++) {
   let messages
-  try {
-    const tipset = await rpc('Filecoin.ChainGetTipSetByHeight', [epoch, null])
-    if (tipset.Height !== epoch) continue // a null round: the node answers with the tipset before it
-    messages = await rpc('Filecoin.ChainGetMessagesInTipset', [tipset.Cids])
-  } catch (err) {
-    unreadable.push({ epoch, reason: err.message.slice(0, 160) })
-    continue
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const tipset = await rpc('Filecoin.ChainGetTipSetByHeight', [epoch, null])
+      // a null round: the node answers with the tipset before it, and there is nothing to read
+      if (tipset.Height === epoch) messages = await rpc('Filecoin.ChainGetMessagesInTipset', [tipset.Cids])
+      break
+    } catch (err) {
+      if (attempt < 3 && waitsLeft > 0) { waitsLeft--; await new Promise((r) => setTimeout(r, 10_000)); continue }
+      unreadable.push({ epoch, reason: err.message.slice(0, 160) })
+      break
+    }
   }
   for (const { Cid, Message: m } of messages ?? []) {
     if (m.To.slice(1) !== f02Id) continue
