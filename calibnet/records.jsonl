@@ -2711,3 +2711,4 @@
 {"kind":"read","epoch":4330959,"time":"2026-12-14T13:32:30.000Z","quarter":78,"source":"SRA","name":"SRA fpvOf(77, 0xfF0000000000000000000000000000000000005a)","fields":{"fpv":{"usd":"0"}}}
 {"kind":"read","epoch":4330959,"time":"2026-12-14T13:32:30.000Z","quarter":78,"source":"SRA","name":"SRA fpvOf(77, 0x72ad7C4d27fC9C2bDF8fde34ddd9BcbE34648AF3)","fields":{"fpv":{"usd":"0"}}}
 {"kind":"read","epoch":4330959,"time":"2026-12-14T13:32:30.000Z","quarter":78,"source":"SRA","name":"SRA fpvOf(77, 0x22B1a2668fbFcb38AaD33E2d1e0b157216a22421)","fields":{"fpv":{"usd":"0"}}}
+{"kind":"gap","epoch":4331186,"time":"2026-12-14T15:26:00.000Z","quarter":78,"source":"reader","name":"could not be read","fields":{"fromEpoch":4331186,"toEpoch":4331186,"reason":"Filecoin.ChainGetTipSetByHeight: You have exceeded the free rate limit. To get a higher limit, sign up at https://filecoin.chain.love and generate an API key."}}
