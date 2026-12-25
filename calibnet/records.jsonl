@@ -2878,3 +2878,4 @@
 {"kind":"read","epoch":4362639,"time":"2026-12-25T13:32:30.000Z","quarter":89,"source":"SRA","name":"SRA fpvOf(88, 0x72ad7C4d27fC9C2bDF8fde34ddd9BcbE34648AF3)","fields":{"fpv":{"usd":"0"}}}
 {"kind":"read","epoch":4362639,"time":"2026-12-25T13:32:30.000Z","quarter":89,"source":"SRA","name":"SRA fpvOf(88, 0x22B1a2668fbFcb38AaD33E2d1e0b157216a22421)","fields":{"fpv":{"usd":"0"}}}
 {"kind":"read","epoch":4363359,"time":"2026-12-25T19:32:30.000Z","quarter":89,"source":"SRA","name":"SRA aggregatedFilecoinPayVolume(88)","fields":{"usd":"0"}}
+{"kind":"read","epoch":4363480,"time":"2026-12-25T20:33:00.000Z","quarter":89,"source":"balance","name":"balance of sender (watchtower backup)","fields":{"address":"t1njhcrrzo6sggv36oxe5dk6errbt7oee6dp5snba","attoFil":"204999736601859842817"}}
